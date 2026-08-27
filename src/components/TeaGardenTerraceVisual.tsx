@@ -354,13 +354,111 @@ export const TeaGardenTerraceVisual: React.FC<TeaGardenTerraceVisualProps> = ({
 
             <button
               onClick={() => setSelectedPlotId(selectedPlotId ? null : 1)}
-              className="text-[#C5A059] hover:underline font-bold flex items-center gap-1"
+              className="text-[#C5A059] hover:underline font-bold flex items-center gap-1 cursor-pointer"
             >
-              <span>{selectedPlotId ? 'Close Inspector' : 'Plot Details'}</span>
+              <span>{selectedPlotId ? 'Close Details' : 'Plot Details'}</span>
             </button>
           </div>
         </div>
       </div>
+
+      {/* Focused Plot Detail Card (When a plot is clicked - Placed above Quick Plot Manager) */}
+      <AnimatePresence>
+        {selectedPlot && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="bg-white rounded-2xl p-5 border border-[#C5A059]/60 shadow-lg"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-12 h-12 rounded-xl bg-[#FDFBF7] border border-[#C5A059]/40 flex items-center justify-center text-2xl shrink-0">
+                  {!selectedPlot.isUnlocked ? '🔒' : !selectedPlot.crop ? '🌱' : '🫖'}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-sm text-[#1A2B48]">
+                      Terrace Plot #{selectedPlot.id}
+                    </h4>
+                    <span className="text-[10px] bg-[#1A2B48] text-[#C5A059] px-2 py-0.5 rounded-full font-bold">
+                      {selectedPlot.isUnlocked ? 'Unlocked' : 'Locked'}
+                    </span>
+                  </div>
+
+                  {selectedPlot.crop ? (
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      Cultivar:{' '}
+                      <strong className="text-[#1A2B48]">
+                        {CULTIVARS[selectedPlot.crop.cultivarId]?.name} (
+                        {CULTIVARS[selectedPlot.crop.cultivarId]?.chineseName})
+                      </strong>{' '}
+                      • Watered {selectedPlot.crop.totalWateredDays}/15 Days
+                    </p>
+                  ) : selectedPlot.isUnlocked ? (
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      Terrace soil is cleared, fertilized, and ready for tea seed sowing.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      Expand your imperial plantation to cultivate more high-yield cultivars.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2">
+                {!selectedPlot.isUnlocked ? (
+                  <button
+                    onClick={() => unlockPlot(selectedPlot.id)}
+                    disabled={state.points < selectedPlot.unlockCostPoints}
+                    className="px-4 py-2 bg-[#1A2B48] hover:bg-[#121E33] disabled:bg-gray-200 text-[#C5A059] disabled:text-gray-400 border border-[#C5A059] rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  >
+                    Unlock Plot ({selectedPlot.unlockCostPoints} Pts)
+                  </button>
+                ) : !selectedPlot.crop ? (
+                  <button
+                    onClick={() => onOpenPlantModal(selectedPlot.id)}
+                    className="px-4 py-2 bg-[#C5A059] hover:bg-[#B38F46] text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Sow Tea Seed</span>
+                  </button>
+                ) : selectedPlot.crop.isReadyForHarvest ? (
+                  <button
+                    onClick={() => harvestPlot(selectedPlot.id)}
+                    className="px-5 py-2 bg-[#8B1D24] hover:bg-[#73171D] text-white rounded-xl text-xs font-bold shadow-md animate-pulse flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Scissors className="w-4 h-4" />
+                    <span>Harvest Imperial Leaves 🍃</span>
+                  </button>
+                ) : selectedPlot.crop.wateredToday ? (
+                  <div className="px-4 py-2 bg-[#E8F3E9] text-[#2E6F40] rounded-xl text-xs font-bold flex items-center gap-1.5 border border-[#2E6F40]/30">
+                    <Check className="w-4 h-4" />
+                    <span>Hydrated for Day {selectedPlot.crop.totalWateredDays}</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => waterPlot(selectedPlot.id)}
+                    className="px-4 py-2 bg-[#1A2B48] hover:bg-[#121E33] text-[#C5A059] border border-[#C5A059] rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Droplet className="w-4 h-4 fill-[#C5A059]" />
+                    <span>Water Plant (1 Pail)</span>
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setSelectedPlotId(null)}
+                  className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-[#6B7280] rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ========================================================================= */}
       {/* 📦 MINIMIZED PLOT MANAGEMENT STRIP / COMPACT BAR (Boxes Minimized!) 📦 */}
@@ -490,104 +588,6 @@ export const TeaGardenTerraceVisual: React.FC<TeaGardenTerraceVisualProps> = ({
           )}
         </AnimatePresence>
       </div>
-
-      {/* Focused Plot Telemetry Inspector Card (When a plot is clicked) */}
-      <AnimatePresence>
-        {selectedPlot && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            className="bg-white rounded-2xl p-5 border border-[#C5A059]/60 shadow-lg"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#FDFBF7] border border-[#C5A059]/40 flex items-center justify-center text-2xl shrink-0">
-                  {!selectedPlot.isUnlocked ? '🔒' : !selectedPlot.crop ? '🌱' : '🫖'}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="font-bold text-sm text-[#1A2B48]">
-                      Terrace Plot #{selectedPlot.id} Inspector
-                    </h4>
-                    <span className="text-[10px] bg-[#1A2B48] text-[#C5A059] px-2 py-0.5 rounded-full font-bold">
-                      {selectedPlot.isUnlocked ? 'Unlocked' : 'Locked'}
-                    </span>
-                  </div>
-
-                  {selectedPlot.crop ? (
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Cultivar:{' '}
-                      <strong className="text-[#1A2B48]">
-                        {CULTIVARS[selectedPlot.crop.cultivarId]?.name} (
-                        {CULTIVARS[selectedPlot.crop.cultivarId]?.chineseName})
-                      </strong>{' '}
-                      • Watered {selectedPlot.crop.totalWateredDays}/15 Days
-                    </p>
-                  ) : selectedPlot.isUnlocked ? (
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Terrace soil is cleared, fertilized, and ready for tea seed sowing.
-                    </p>
-                  ) : (
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Expand your imperial plantation to cultivate more high-yield cultivars.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                {!selectedPlot.isUnlocked ? (
-                  <button
-                    onClick={() => unlockPlot(selectedPlot.id)}
-                    disabled={state.points < selectedPlot.unlockCostPoints}
-                    className="px-4 py-2 bg-[#1A2B48] hover:bg-[#121E33] disabled:bg-gray-200 text-[#C5A059] disabled:text-gray-400 border border-[#C5A059] rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-                  >
-                    Unlock Plot ({selectedPlot.unlockCostPoints} Pts)
-                  </button>
-                ) : !selectedPlot.crop ? (
-                  <button
-                    onClick={() => onOpenPlantModal(selectedPlot.id)}
-                    className="px-4 py-2 bg-[#C5A059] hover:bg-[#B38F46] text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Sow Tea Seed</span>
-                  </button>
-                ) : selectedPlot.crop.isReadyForHarvest ? (
-                  <button
-                    onClick={() => harvestPlot(selectedPlot.id)}
-                    className="px-5 py-2 bg-[#8B1D24] hover:bg-[#73171D] text-white rounded-xl text-xs font-bold shadow-md animate-pulse flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Scissors className="w-4 h-4" />
-                    <span>Harvest Imperial Leaves 🍃</span>
-                  </button>
-                ) : selectedPlot.crop.wateredToday ? (
-                  <div className="px-4 py-2 bg-[#E8F3E9] text-[#2E6F40] rounded-xl text-xs font-bold flex items-center gap-1.5 border border-[#2E6F40]/30">
-                    <Check className="w-4 h-4" />
-                    <span>Hydrated for Day {selectedPlot.crop.totalWateredDays}</span>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => waterPlot(selectedPlot.id)}
-                    className="px-4 py-2 bg-[#1A2B48] hover:bg-[#121E33] text-[#C5A059] border border-[#C5A059] rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Droplet className="w-4 h-4 fill-[#C5A059]" />
-                    <span>Water Plant (1 Pail)</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={() => setSelectedPlotId(null)}
-                  className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-[#6B7280] rounded-xl text-xs font-semibold"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

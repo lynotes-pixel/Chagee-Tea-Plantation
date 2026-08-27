@@ -1,0 +1,6 @@
+{
+  "name": "CHAGEE Tea Plantation",
+  "description": "Interactive tea plantation gamification module embedded in the CHAGEE mobile app, featuring daily watering cycles, seed foraging, plot expansion, leaf harvesting, and rewards redemption.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -287,18 +287,23 @@ export const PlantationFieldExplorer: React.FC<{ onNavigateToGarden: () => void 
 
       {/* Storage Pouch Grid View */}
       <div className="bg-white rounded-2xl p-5 border border-[#E5E1DA] shadow-xs">
-        <div className="flex items-center justify-between mb-3 border-b border-[#E5E1DA] pb-2">
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-sm text-[#1A2B48] uppercase tracking-wider">
-              Your Seed Storage Pouch (Storage Facility)
-            </h3>
-            <span className="text-xs bg-[#1A2B48] text-[#C5A059] font-bold px-2 py-0.5 rounded-full">
-              {state.inventory.seeds.length}/10 Slots
+        <div className="flex flex-col gap-1.5 mb-4 border-b border-[#E5E1DA] pb-3">
+          {/* Line 1: Header */}
+          <h3 className="font-bold text-sm sm:text-base text-[#1A2B48] font-serif tracking-normal">
+            Your Seed Storage Pouch (Storage Facility)
+          </h3>
+
+          {/* Line 2: Description text */}
+          <p className="text-xs text-[#6B7280] leading-snug">
+            Plant these in garden terrace plots to grow leaves
+          </p>
+
+          {/* Line 3: 10/10 Slots placed under description text */}
+          <div className="pt-1">
+            <span className="inline-flex items-center gap-1 text-[11px] bg-[#1A2B48] text-[#C5A059] font-bold px-2.5 py-0.5 rounded-full border border-[#C5A059]/40 shadow-2xs">
+              <span>{state.inventory.seeds.length}/10 Slots</span>
             </span>
           </div>
-          <span className="text-[11px] text-[#6B7280]">
-            Plant these in garden terrace plots to grow leaves
-          </span>
         </div>
 
         {state.inventory.seeds.length === 0 ? (

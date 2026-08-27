@@ -108,7 +108,7 @@ export const PlantSeedModal: React.FC<PlantSeedModalProps> = ({
                 <p className="text-xs font-semibold text-[#6B7280]">
                   Select a tea cultivar seed to plant in Plot #{plotId}:
                 </p>
-                {seeds.map((seed, idx) => {
+                {seeds.map((seed) => {
                   const cultivar = CULTIVARS[seed.cultivarId];
                   if (!cultivar) return null;
 
@@ -116,11 +116,11 @@ export const PlantSeedModal: React.FC<PlantSeedModalProps> = ({
                     <div
                       key={seed.id}
                       onClick={() => handleSelectSeed(seed.id)}
-                      className="bg-white hover:bg-[#FDFBF7] border border-[#E5E1DA] hover:border-[#C5A059] rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-2xs hover:shadow-md group"
+                      className="bg-white hover:bg-[#FDFBF7] border border-[#E5E1DA] hover:border-[#C5A059] rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-2xs hover:shadow-md group w-full"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
                         <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl border"
+                          className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 border"
                           style={{
                             backgroundColor: cultivar.accentColor,
                             borderColor: cultivar.color + '40',
@@ -128,13 +128,13 @@ export const PlantSeedModal: React.FC<PlantSeedModalProps> = ({
                         >
                           🌱
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-[#1A2B48] group-hover:text-[#8B1D24] transition-colors">
+                        <div className="flex-1 min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-sm text-[#1A2B48] group-hover:text-[#8B1D24] transition-colors leading-tight">
                               {cultivar.name}
                             </span>
                             <span
-                              className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full"
+                              className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full whitespace-nowrap"
                               style={{
                                 backgroundColor: cultivar.accentColor,
                                 color: cultivar.color,
@@ -143,18 +143,18 @@ export const PlantSeedModal: React.FC<PlantSeedModalProps> = ({
                               {cultivar.rarity}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#6B7280]">
-                            {cultivar.chineseName} · Yields {cultivar.minYield}-{cultivar.maxYield} leaves ({cultivar.pointValuePerLeaf} pts/leaf)
+                          <p className="text-[11px] text-[#6B7280] leading-snug">
+                            <span className="font-serif font-semibold text-[#8B1D24]">{cultivar.chineseName}</span> · Yields {cultivar.minYield}-{cultivar.maxYield} leaves ({cultivar.pointValuePerLeaf} pts/leaf)
                           </p>
-                          <p className="text-[10px] text-[#C5A059] font-medium truncate max-w-[220px]">
+                          <p className="text-[10px] text-[#C5A059] font-medium leading-tight">
                             {cultivar.signatureDrink}
                           </p>
                         </div>
                       </div>
 
-                      <button className="bg-[#C5A059] group-hover:bg-[#B38F46] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shrink-0 shadow-xs">
+                      <button className="bg-[#C5A059] group-hover:bg-[#B38F46] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shrink-0 shadow-xs ml-1 cursor-pointer">
                         <span>Plant</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                       </button>
                     </div>
                   );
